@@ -1,0 +1,25 @@
+{
+  // Tailwind class hygiene, opt-in on top of react.json. Needs settings.tailwindcss.cssConfigPath
+  // (or better-tailwindcss.cwd + entryPoint) in the consuming config.
+  "jsPlugins": [
+    "eslint-plugin-better-tailwindcss",
+    "eslint-plugin-tailwindcss"
+  ],
+  "rules": {
+    // Tailwind
+    "better-tailwindcss/enforce-canonical-classes": "warn",
+    "better-tailwindcss/enforce-consistent-class-order": "warn",
+    "better-tailwindcss/enforce-consistent-important-position": "warn",
+    "better-tailwindcss/enforce-consistent-variable-syntax": "warn",
+    "better-tailwindcss/enforce-consistent-variant-order": "warn",
+    "better-tailwindcss/enforce-shorthand-classes": "warn",
+    "better-tailwindcss/no-concatenated-classes": "error",
+    "better-tailwindcss/no-conflicting-classes": "error",
+    "better-tailwindcss/no-deprecated-classes": "warn",
+    "better-tailwindcss/no-duplicate-classes": "warn",
+    "better-tailwindcss/no-unknown-classes": "error",
+    "better-tailwindcss/no-unnecessary-whitespace": "warn",
+    // Tailwind
+    "tailwindcss/no-unnecessary-arbitrary-value": "warn"
+  }
+}

@@ -1,0 +1,55 @@
+import { createMaxLen } from "../lib/max-len.mjs";
+
+/**
+ * An arrow function whose expression body pushes the `=>` line past `maxLength` gets a block body:
+ * `(x) => expr` becomes `(x) => {\nreturn expr;\n}`, dropping any parentheses around the body (jsx-wrap-multilines
+ * puts them back around multiline JSX). Lines are measured as in lib/max-len.mjs, and only the outermost over-long
+ * construct on a line is split. The fix leaves the indentation to @stylistic's indent.
+ */
+export default {
+  meta: {
+    type: "layout",
+    docs: { description: "Give an arrow function a block body when its expression body makes the line too long" },
+    fixable: "code",
+    schema: [{ type: "object", properties: { maxLength: { type: "integer", minimum: 1 } }, additionalProperties: false }],
+    messages: { tooLong: "This arrow function runs past {{maxLength}} characters; give it a block body." },
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    const text = sourceCode.getText();
+    const { maxLength, visitors, countWrappingParens, findArrowToken, isArrowSplitFirst, waitsForEnclosing } =
+      createMaxLen(context);
+    const arrows = [];
+
+    const check = (node) => {
+      if (!isArrowSplitFirst(node) || waitsForEnclosing(node)) return;
+
+      const parens = countWrappingParens(node);
+      const head = [findArrowToken(node).range[1], node.body.range[0]];
+      const tail = [node.body.range[1], node.range[1]];
+
+      // a comment beside the dropped parentheses would be overwritten, so that arrow is reported without a fix
+      const squeeze = ([start, end]) => text.slice(start, end).replace(/\s/g, "");
+      const fixable = squeeze(head) === "(".repeat(parens) && squeeze(tail) === ")".repeat(parens);
+
+      context.report({
+        node,
+        messageId: "tooLong",
+        data: { maxLength },
+        ...(fixable && {
+          fix: (fixer) => [fixer.replaceTextRange(head, " {\nreturn "), fixer.replaceTextRange(tail, ";\n}")],
+        }),
+      });
+    };
+
+    return {
+      ...visitors,
+      ArrowFunctionExpression(node) {
+        if (node.body.type !== "BlockStatement") arrows.push(node);
+      },
+      "Program:exit"() {
+        arrows.forEach(check);
+      },
+    };
+  },
+};

@@ -1,0 +1,163 @@
+{
+  // React layer: JSX layout, a11y and JSX prop order, on top of core.json.
+  // Tailwind rules are a separate opt-in: extend tailwind.json after this one.
+  "extends": ["./core.json"],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "import",
+    "promise",
+    "unicorn",
+    "oxc",
+    "react",
+    "jsx-a11y"
+  ],
+  "jsPlugins": [
+    "eslint-plugin-perfectionist"
+  ],
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "rules": {
+    // a11y
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": [
+      "error",
+      {
+        "li": [
+          "menuitem",
+          "option",
+          "row",
+          "tab",
+          "treeitem",
+          "separator"
+        ]
+      }
+    ],
+    // Stylistic
+    "@stylistic/jsx-child-element-spacing": "warn",
+    "@stylistic/jsx-closing-bracket-location": "error",
+    "@stylistic/jsx-closing-tag-location": "error",
+    "@stylistic/jsx-curly-brace-presence": [
+      "warn",
+      "never"
+    ],
+    "@stylistic/jsx-curly-newline": [
+      "warn",
+      {
+        "singleline": "forbid"
+      }
+    ],
+    "@stylistic/jsx-first-prop-new-line": [
+      "warn",
+      "multiline"
+    ],
+    "@stylistic/jsx-indent-props": [
+      "warn",
+      2
+    ],
+    "@stylistic/jsx-max-props-per-line": [
+      "warn",
+      {
+        "maximum": 1,
+        "when": "multiline"
+      }
+    ],
+    "@stylistic/jsx-quotes": [
+      "warn",
+      "prefer-double"
+    ],
+    "@stylistic/jsx-self-closing-comp": "warn",
+    "@stylistic/jsx-tag-spacing": [
+      "error",
+      {
+        "beforeClosing": "never"
+      }
+    ],
+    "@stylistic/jsx-wrap-multilines": [
+      "error",
+      {
+        "declaration": "parens-new-line",
+        "assignment": "parens-new-line",
+        "return": "parens-new-line",
+        "arrow": "parens-new-line",
+        "condition": "parens-new-line",
+        "logical": "parens-new-line",
+        "prop": "parens-new-line"
+      }
+    ],
+    // Perfectionist
+    "perfectionist/sort-jsx-props": [
+      "warn",
+      {
+        "type": "unsorted",
+        "customGroups": [
+          {
+            "groupName": "reserved",
+            "elementNamePattern": "^(children|dangerouslySetInnerHTML|key|ref)$"
+          },
+          {
+            "groupName": "callback",
+            "elementNamePattern": "^on[A-Z]"
+          }
+        ],
+        "groups": [
+          "reserved",
+          "unknown",
+          "multiline-prop",
+          "shorthand-prop",
+          "callback"
+        ]
+      }
+    ],
+    // Custom
+    "presets/jsx-one-expression-per-line-inline-space": [
+      "warn",
+      {
+        "allow": "non-jsx",
+        "maxLength": 120
+      }
+    ],
+    "presets/jsx-props-newline-over-max-len": [
+      "warn",
+      {
+        "maxLength": 120
+      }
+    ],
+    "presets/jsx-wrap-ternary-branches": "warn",
+    "presets/prefer-explicit-fragment": "warn",
+    "presets/prefer-named-jsx-list": "warn",
+    // React
+    "react/capitalized-calls": "warn",
+    "react/display-name": "off",
+    "react/forward-ref-uses-ref": "warn",
+    "react/hooks": "warn",
+    "react/iframe-missing-sandbox": "warn",
+    "react/jsx-boolean-value": [
+      "warn",
+      "never"
+    ],
+    "react/jsx-no-comment-textnodes": "warn",
+    "react/jsx-no-constructed-context-values": "error",
+    "react/jsx-props-no-spread-multi": "error",
+    "react/jsx-no-useless-fragment": "warn",
+    "react/no-deriving-state-in-effects": "warn",
+    "react/no-did-mount-set-state": "warn",
+    "react/no-did-update-set-state": "warn",
+    "react/no-namespace": "error",
+    "react/no-this-in-sfc": "error",
+    "react/no-unknown-property": "warn",
+    "react/no-unstable-nested-components": [
+      "warn",
+      {
+        "propNamePattern": "{render*,cell,header,shape}"
+      }
+    ],
+    "react/react-in-jsx-scope": "off",
+    "react/require-render-return": "warn",
+    "react/style-prop-object": "error",
+    "react/void-dom-elements-no-children": "error",
+    "react/exhaustive-deps": "off"
+  }
+}

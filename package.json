@@ -1,0 +1,67 @@
+{
+  "name": "oxlint-presets",
+  "version": "0.1.0",
+  "description": "Opinionated oxlint presets for core, React and backend TypeScript projects, plus a set of layout rules",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YZXiang857/oxlint-presets.git"
+  },
+  "homepage": "https://github.com/YZXiang857/oxlint-presets#readme",
+  "bugs": {
+    "url": "https://github.com/YZXiang857/oxlint-presets/issues"
+  },
+  "keywords": [
+    "oxlint",
+    "lint",
+    "linting",
+    "config",
+    "preset",
+    "rules",
+    "typescript",
+    "react",
+    "node"
+  ],
+  "files": [
+    "core.json",
+    "react.json",
+    "backend.json",
+    "tailwind.json",
+    "src/"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.d.mts",
+      "import": "./src/index.mjs"
+    },
+    "./plugin": "./src/plugin/index.mjs",
+    "./core.json": "./core.json",
+    "./react.json": "./react.json",
+    "./backend.json": "./backend.json",
+    "./tailwind.json": "./tailwind.json"
+  },
+  "scripts": {
+    "lint": "oxlint --report-unused-disable-directives .",
+    "lint:fix": "oxlint --report-unused-disable-directives . --fix",
+    "test": "node --test",
+    "check:pack": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint-plugin-import-newlines": "^2.0.0",
+    "eslint-plugin-newline-destructuring": "^1.2.2",
+    "eslint-plugin-perfectionist": "^5.12.1",
+    "eslint-plugin-tailwindcss": "^4.4.0",
+    "eslint-plugin-better-tailwindcss": "^4.7.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2003",
+    "typescript": "^6.0.3"
+  }
+}

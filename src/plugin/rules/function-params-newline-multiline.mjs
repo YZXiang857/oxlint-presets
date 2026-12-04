@@ -1,0 +1,46 @@
+import { createLineBreaks } from "../lib/line-breaks.mjs";
+
+const NODE_TYPES = [
+  "ArrowFunctionExpression",
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "TSCallSignatureDeclaration",
+  "TSConstructSignatureDeclaration",
+  "TSConstructorType",
+  "TSDeclareFunction",
+  "TSEmptyBodyFunctionExpression",
+  "TSFunctionType",
+  "TSMethodSignature",
+];
+
+/** The fix only inserts line breaks; @stylistic's indent and comma-dangle add the indent and trailing comma. */
+export default {
+  meta: {
+    type: "layout",
+    docs: { description: "Put each parameter on its own line when one of them spans several lines" },
+    fixable: "whitespace",
+    schema: [],
+    messages: { multiline: "A parameter spans several lines; put each parameter on its own line." },
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    const { findListGaps, buildFix } = createLineBreaks(sourceCode);
+
+    const check = (node) => {
+      const { params } = node;
+      if (params.length < 2 || params.every((param) => param.loc.start.line === param.loc.end.line)) return;
+
+      let open = sourceCode.getTokenBefore(params[0]);
+      while (open.value !== "(") open = sourceCode.getTokenBefore(open);
+      let close = sourceCode.getTokenAfter(params.at(-1));
+      while (close.value !== ")") close = sourceCode.getTokenAfter(close);
+
+      const gaps = findListGaps(open, params, close);
+      if (!gaps.length) return;
+
+      context.report({ loc: { start: open.loc.start, end: close.loc.end }, messageId: "multiline", ...buildFix(gaps) });
+    };
+
+    return Object.fromEntries(NODE_TYPES.map((type) => [type, check]));
+  },
+};

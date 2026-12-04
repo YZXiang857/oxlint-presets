@@ -1,0 +1,91 @@
+{
+  // Node/backend layer: the node plugin, node environment and the relaxations a server needs.
+  "extends": ["./core.json"],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "import",
+    "promise",
+    "unicorn",
+    "oxc",
+    "node"
+  ],
+  "env": {
+    "node": true
+  },
+  // oxlint's node environment does not cover the timer and web APIs Node ships, so no-undef would
+  // otherwise flag every setTimeout, fetch or URL in a server file.
+  "globals": {
+    "AbortController": "readonly",
+    "AbortSignal": "readonly",
+    "Buffer": "readonly",
+    "TextDecoder": "readonly",
+    "TextEncoder": "readonly",
+    "URL": "readonly",
+    "URLSearchParams": "readonly",
+    "clearImmediate": "readonly",
+    "clearInterval": "readonly",
+    "clearTimeout": "readonly",
+    "console": "readonly",
+    "fetch": "readonly",
+    "queueMicrotask": "readonly",
+    "setImmediate": "readonly",
+    "setInterval": "readonly",
+    "setTimeout": "readonly",
+    "structuredClone": "readonly"
+  },
+  "rules": {
+    "@typescript-eslint/no-floating-promises": "warn",
+    "eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "no-eq-null": "off",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": [
+          "_avg",
+          "_count",
+          "_def",
+          "_max",
+          "_min",
+          "_sum"
+        ]
+      }
+    ],
+    "no-void": "off",
+    "node/handle-callback-err": "warn",
+    "node/no-exports-assign": "error",
+    "node/no-new-require": "error",
+    "node/no-path-concat": "error"
+  },
+  "overrides": [
+    {
+      // decorator metadata needs value imports, so type-only imports cannot be enforced repo-wide
+      "files": [
+        "**/*.ts"
+      ],
+      "rules": {
+        "@typescript-eslint/consistent-type-imports": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "**/__tests__/**"
+      ],
+      "rules": {
+        "@typescript-eslint/no-non-null-assertion": "off",
+        "@typescript-eslint/no-unsafe-argument": "off",
+        "@typescript-eslint/no-unsafe-assignment": "off",
+        "@typescript-eslint/no-unsafe-call": "off",
+        "@typescript-eslint/no-unsafe-member-access": "off"
+      }
+    }
+  ]
+}
