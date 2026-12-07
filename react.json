@@ -1,6 +1,4 @@
 {
-  // React layer: JSX layout, a11y and JSX prop order, on top of core.json.
-  // Tailwind rules are a separate opt-in: extend tailwind.json after this one.
   "extends": ["./core.json"],
   "plugins": [
     "eslint",
@@ -20,7 +18,6 @@
     "es2024": true
   },
   "rules": {
-    // a11y
     "jsx-a11y/no-autofocus": "off",
     "jsx-a11y/no-noninteractive-element-to-interactive-role": [
       "error",
@@ -35,7 +32,6 @@
         ]
       }
     ],
-    // Stylistic
     "@stylistic/jsx-child-element-spacing": "warn",
     "@stylistic/jsx-closing-bracket-location": "error",
     "@stylistic/jsx-closing-tag-location": "error",
@@ -87,7 +83,6 @@
         "prop": "parens-new-line"
       }
     ],
-    // Perfectionist
     "perfectionist/sort-jsx-props": [
       "warn",
       {
@@ -111,7 +106,6 @@
         ]
       }
     ],
-    // Custom
     "presets/jsx-one-expression-per-line-inline-space": [
       "warn",
       {
@@ -128,7 +122,6 @@
     "presets/jsx-wrap-ternary-branches": "warn",
     "presets/prefer-explicit-fragment": "warn",
     "presets/prefer-named-jsx-list": "warn",
-    // React
     "react/capitalized-calls": "warn",
     "react/display-name": "off",
     "react/forward-ref-uses-ref": "warn",

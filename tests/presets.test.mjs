@@ -85,6 +85,14 @@ test("presets are plain configs", () => {
   assert.deepEqual(Object.keys(presets), names);
 });
 
+test("the shipped presets are strict JSON", () => {
+  for (const name of names) {
+    const source = readFileSync(fileURLToPath(new URL(`${name}.json`, root)), "utf8");
+
+    assert.doesNotThrow(() => JSON.parse(source), `${name}.json should not contain comments or trailing commas`);
+  }
+});
+
 test("combine merges layers instead of replacing them", () => {
   const merged = combine(react, tailwind);
 

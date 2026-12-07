@@ -60,7 +60,7 @@ export default defineConfig({
 Projects that cannot use a TypeScript config (a standalone `oxlint` binary, or a monorepo whose
 packages keep their own JSON configs) can extend the shipped JSON directly:
 
-```jsonc
+```json
 {
   "extends": ["./node_modules/oxlint-presets/backend.json"],
   "env": { "node": true },
@@ -139,8 +139,9 @@ npm run lint      # the repo lints itself with its own core preset
 npm run check:pack
 ```
 
-The presets are plain JSONC (`core.json`, `react.json`, …) so they stay readable and can be
-extended by oxlint itself; `src/index.mjs` reads and merges them into objects for the import path.
+The presets are plain JSON (`core.json`, `react.json`, …), so every JSON tool can read them and
+oxlint can extend them directly; `src/index.mjs` reads and merges them into objects for the import
+path.
 The rule implementations live in `src/plugin` and are exercised by the fixtures rather than by the
 preset they implement.
 

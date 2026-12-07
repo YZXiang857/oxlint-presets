@@ -1,6 +1,6 @@
 /**
- * Reads the JSONC the presets are written in. oxlint accepts comments in a `.json` config, but the
- * JSON modules Node can import do not, so the presets are parsed here instead of being imported.
+ * Reads JSON with comments and trailing commas. The shipped presets are strict JSON, but the loader
+ * stays tolerant so a local edit that adds a comment does not break the import path.
  */
 const stripComments = (source) => {
   let out = "";

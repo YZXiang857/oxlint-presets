@@ -1,6 +1,4 @@
 {
-  // Framework-neutral ruleset: plain JS/TS, no React, no JSX, no Tailwind.
-  // Use it for a Node service, a library or a CLI; use react.json for a React app.
   "plugins": [
     "eslint",
     "typescript",
@@ -117,7 +115,6 @@
     "use-isnan": "warn",
     "valid-typeof": "warn",
     "yoda": "warn",
-    // New Lines style
     "import-newlines/enforce": [
       "warn",
       {
@@ -135,7 +132,6 @@
         "consistent": true
       }
     ],
-    // Import
     "import/named": "warn",
     "import/no-absolute-path": "warn",
     "import/no-empty-named-blocks": "warn",
@@ -146,17 +142,14 @@
     "import/no-cycle": "error",
     "import/no-duplicates": "warn",
     "import/consistent-type-specifier-style": "warn",
-    // Promise
     "promise/always-return": "warn",
     "promise/no-multiple-resolved": "warn",
     "promise/no-promise-in-callback": "warn",
     "promise/no-return-in-finally": "warn",
     "promise/prefer-await-to-then": "warn",
-    // Oxc
     "oxc/approx-constant": "warn",
     "oxc/misrefactored-assign-op": "warn",
     "oxc/no-accumulating-spread": "warn",
-    // Unicorn
     "unicorn/no-array-fill-with-reference-type": "warn",
     "unicorn/no-array-reverse": "warn",
     "unicorn/no-array-sort": "warn",
@@ -165,7 +158,6 @@
     "unicorn/prefer-array-find": "warn",
     "unicorn/prefer-array-flat-map": "warn",
     "unicorn/prefer-set-has": "warn",
-    // Stylistic
     "@stylistic/array-bracket-spacing": "warn",
     "@stylistic/array-element-newline": [
       "warn",
@@ -356,7 +348,6 @@
       "inside"
     ],
     "@stylistic/wrap-regex": "error",
-    // Custom
     "presets/array-newline": [
       "warn",
       {
@@ -433,8 +424,6 @@
         "**/*.ts",
         "**/*.tsx"
       ],
-      // TypeScript already reports undefined identifiers, and no-undef cannot see the types a
-      // project loads, so it only adds false positives here.
       "rules": {
         "no-undef": "off",
         "@typescript-eslint/await-thenable": "error",

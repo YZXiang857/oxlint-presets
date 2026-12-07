@@ -1,5 +1,4 @@
 {
-  // Node/backend layer: the node plugin, node environment and the relaxations a server needs.
   "extends": ["./core.json"],
   "plugins": [
     "eslint",
@@ -13,8 +12,6 @@
   "env": {
     "node": true
   },
-  // oxlint's node environment does not cover the timer and web APIs Node ships, so no-undef would
-  // otherwise flag every setTimeout, fetch or URL in a server file.
   "globals": {
     "AbortController": "readonly",
     "AbortSignal": "readonly",
@@ -65,7 +62,6 @@
   },
   "overrides": [
     {
-      // decorator metadata needs value imports, so type-only imports cannot be enforced repo-wide
       "files": [
         "**/*.ts"
       ],
