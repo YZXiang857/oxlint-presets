@@ -1,6 +1,6 @@
 {
   "name": "oxlint-presets",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Opinionated oxlint presets for core, React and backend TypeScript projects, plus a set of layout rules",
   "license": "MIT",
   "type": "module",

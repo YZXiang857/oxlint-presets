@@ -13,7 +13,7 @@ the built-in and `@stylistic` rule sets do not cover.
 They are installed straight from this repository — there is no registry release.
 
 ```sh
-npm install -D github:YZXiang857/oxlint-presets#v0.1.0 oxlint oxlint-tsgolint typescript
+npm install -D github:YZXiang857/oxlint-presets#v0.2.0 oxlint oxlint-tsgolint typescript
 ```
 
 Pinning a tag keeps installs reproducible; `main` follows the latest changes.

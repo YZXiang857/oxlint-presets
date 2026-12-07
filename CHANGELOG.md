@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Renamed the custom rule prefix from `presets/` to `in-house/`, so rule IDs are now
+  `in-house/array-newline` and friends. Breaking for `oxlint-disable` comments and rule keys that
+  use the old prefix.
+- The shipped presets are strict JSON now (comments were removed), so they parse with any JSON tool
+  as well as with oxlint.
+
 ## 0.1.0
 
 First release, extracted from a production monorepo.
