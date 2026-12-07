@@ -31,13 +31,13 @@ const lint = (preset, targets) => {
 };
 
 const expected = {
-  core: ["presets(array-newline)", "presets(no-padded-delimiters)"],
+  core: ["in-house(array-newline)", "in-house(no-padded-delimiters)"],
   react: [
-    "presets(jsx-one-expression-per-line-inline-space)",
-    "presets(no-padded-delimiters)",
-    "presets(prefer-explicit-fragment)",
+    "in-house(jsx-one-expression-per-line-inline-space)",
+    "in-house(no-padded-delimiters)",
+    "in-house(prefer-explicit-fragment)",
   ],
-  backend: ["node(no-path-concat)", "presets(no-padded-delimiters)"],
+  backend: ["node(no-path-concat)", "in-house(no-padded-delimiters)"],
 };
 
 const clean = {
@@ -68,8 +68,8 @@ for (const [preset, codes] of Object.entries(expected)) {
 
 test("react and backend inherit the core rules", () => {
   for (const preset of [react, backend]) {
-    assert.equal(preset.rules["presets/array-newline"][0], "warn");
-    assert.equal(preset.rules["presets/no-padded-delimiters"], "warn");
+    assert.equal(preset.rules["in-house/array-newline"][0], "warn");
+    assert.equal(preset.rules["in-house/no-padded-delimiters"], "warn");
   }
 
   assert.ok(backend.plugins.includes("node"));
@@ -98,7 +98,7 @@ test("combine merges layers instead of replacing them", () => {
 
   assert.ok(merged.jsPlugins.includes("eslint-plugin-perfectionist"));
   assert.ok(merged.jsPlugins.includes("eslint-plugin-tailwindcss"));
-  assert.equal(merged.rules["presets/prefer-explicit-fragment"], "warn");
+  assert.equal(merged.rules["in-house/prefer-explicit-fragment"], "warn");
   assert.equal(merged.rules["better-tailwindcss/no-unknown-classes"], "error");
 
   assert.deepEqual(merged.env, {
@@ -121,17 +121,17 @@ test("jsPlugins are absolute so object mode can resolve them", () => {
 });
 
 test("the JSON presets only name rules the plugin defines", () => {
-  const defined = new Set(Object.keys(plugin.rules).map((rule) => `presets/${rule}`));
+  const defined = new Set(Object.keys(plugin.rules).map((rule) => `in-house/${rule}`));
 
   for (const name of names) {
     for (const rule of Object.keys(rawPreset(name).rules ?? {})) {
-      if (rule.startsWith("presets/")) {
+      if (rule.startsWith("in-house/")) {
         assert.ok(defined.has(rule), `${name}.json names ${rule}, which the plugin does not define`);
       }
     }
   }
 
-  assert.equal(plugin.meta.name, "presets");
+  assert.equal(plugin.meta.name, "in-house");
 });
 
 test("relative jsPlugins entries resolve on disk", () => {

@@ -348,28 +348,28 @@
       "inside"
     ],
     "@stylistic/wrap-regex": "error",
-    "presets/array-newline": [
+    "in-house/array-newline": [
       "warn",
       {
         "multiline": true,
         "maxLength": 120
       }
     ],
-    "presets/arrow-body-block-over-max-len": [
+    "in-house/arrow-body-block-over-max-len": [
       "warn",
       {
         "maxLength": 120
       }
     ],
-    "presets/call-arguments-newline-over-max-len": [
+    "in-house/call-arguments-newline-over-max-len": [
       "warn",
       {
         "maxLength": 120
       }
     ],
-    "presets/function-params-newline-multiline": "warn",
-    "presets/if-comment-above": "warn",
-    "presets/no-extra-parens-skip-multiline-init": [
+    "in-house/function-params-newline-multiline": "warn",
+    "in-house/if-comment-above": "warn",
+    "in-house/no-extra-parens-skip-multiline-init": [
       "warn",
       "all",
       {
@@ -388,9 +388,9 @@
         ]
       }
     ],
-    "presets/no-padded-delimiters": "warn",
-    "presets/object-property-newline-skip-shorthand": "warn",
-    "presets/ternary-newline": [
+    "in-house/no-padded-delimiters": "warn",
+    "in-house/object-property-newline-skip-shorthand": "warn",
+    "in-house/ternary-newline": [
       "warn",
       {
         "maxLength": 120

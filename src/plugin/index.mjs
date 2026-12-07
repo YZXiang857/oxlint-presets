@@ -13,9 +13,9 @@ import preferExplicitFragment from "./rules/prefer-explicit-fragment.mjs";
 import preferNamedJsxList from "./rules/prefer-named-jsx-list.mjs";
 import ternaryNewline from "./rules/ternary-newline.mjs";
 
-/** Shared layout rules, loaded by oxlint as a JS plugin under the `presets/` prefix. */
+/** Shared layout rules, loaded by oxlint as a JS plugin under the `in-house/` prefix. */
 export default {
-  meta: { name: "presets" },
+  meta: { name: "in-house" },
   rules: {
     "array-newline": arrayNewline,
     "arrow-body-block-over-max-len": arrowBodyBlockOverMaxLen,

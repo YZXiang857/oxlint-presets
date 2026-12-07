@@ -106,22 +106,22 @@
         ]
       }
     ],
-    "presets/jsx-one-expression-per-line-inline-space": [
+    "in-house/jsx-one-expression-per-line-inline-space": [
       "warn",
       {
         "allow": "non-jsx",
         "maxLength": 120
       }
     ],
-    "presets/jsx-props-newline-over-max-len": [
+    "in-house/jsx-props-newline-over-max-len": [
       "warn",
       {
         "maxLength": 120
       }
     ],
-    "presets/jsx-wrap-ternary-branches": "warn",
-    "presets/prefer-explicit-fragment": "warn",
-    "presets/prefer-named-jsx-list": "warn",
+    "in-house/jsx-wrap-ternary-branches": "warn",
+    "in-house/prefer-explicit-fragment": "warn",
+    "in-house/prefer-named-jsx-list": "warn",
     "react/capitalized-calls": "warn",
     "react/display-name": "off",
     "react/forward-ref-uses-ref": "warn",

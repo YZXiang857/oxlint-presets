@@ -84,11 +84,11 @@ the config as ESM.
 
 `core` is the base: ESLint, TypeScript, import, promise, unicorn and oxc rules, `@stylistic`
 formatting (2 spaces, double quotes, 120 columns, trailing commas), `correctness` as an error, and
-the non-JSX `presets/*` rules. It ignores `**/*.d.ts` and `**/dist/**`, and turns `no-undef` off
+the non-JSX `in-house/*` rules. It ignores `**/*.d.ts` and `**/dist/**`, and turns `no-undef` off
 for TypeScript files, which the compiler already covers.
 
 `react` extends `core` with the `react` and `jsx-a11y` plugins, `eslint-plugin-perfectionist` for
-JSX prop order, the `@stylistic` JSX rules, and the JSX `presets/*` rules. It sets the browser
+JSX prop order, the `@stylistic` JSX rules, and the JSX `in-house/*` rules. It sets the browser
 environment.
 
 `backend` extends `core` with the `node` plugin, the node environment, and the relaxations a server
@@ -104,7 +104,7 @@ needs a stylesheet, so a Tailwind project sets `settings.tailwindcss.cssConfigPa
 `better-tailwindcss.cwd` + `entryPoint` pair — without one the plugin fails with
 `ENOENT … /src/style.css`.
 
-## The `presets/*` rules
+## The `in-house/*` rules
 
 They fill gaps the built-in and `@stylistic` rule sets leave: line-length driven wrapping, JSX
 layout, and delimiter padding. All are fixable except `prefer-explicit-fragment`,
@@ -113,20 +113,20 @@ call. Rules marked **react** come with the React layer.
 
 | Rule | What it enforces |
 |---|---|
-| `presets/array-newline` | Array elements on their own lines once the array is too long for one line |
-| `presets/arrow-body-block-over-max-len` | Give an arrow function a block body when its expression body overflows |
-| `presets/call-arguments-newline-over-max-len` | Call arguments on their own lines once the call line is too long |
-| `presets/function-params-newline-multiline` | One parameter per line as soon as any parameter spans lines |
-| `presets/if-comment-above` | A comment trailing an if block moves above the `if` instead of sitting next to the brace |
-| `presets/no-extra-parens-skip-multiline-init` | `@stylistic/no-extra-parens`, but `const x = (\n … \n);` stays legal |
-| `presets/no-padded-delimiters` | No blank line just inside `(`, `[`, `{` or a JSX tag |
-| `presets/object-property-newline-skip-shorthand` | `@stylistic/object-property-newline`, but `{ foo, bar }` stays on one line |
-| `presets/ternary-newline` | A split or over-long ternary puts `?` and `:` on their own lines |
-| `presets/jsx-one-expression-per-line-inline-space` **react** | One JSX child per line, with `{" "}` inline spacing where needed |
-| `presets/jsx-props-newline-over-max-len` **react** | Break JSX props onto their own lines when the tag overflows |
-| `presets/jsx-wrap-ternary-branches` **react** | Wrap a JSX ternary branch in parentheses when the other branch is wrapped |
-| `presets/prefer-explicit-fragment` **react** | `<>…</>` only as the root of a `return`; `<Fragment>` everywhere else |
-| `presets/prefer-named-jsx-list` **react** | Render a list from a named const, not an inline `[…].map()` in JSX |
+| `in-house/array-newline` | Array elements on their own lines once the array is too long for one line |
+| `in-house/arrow-body-block-over-max-len` | Give an arrow function a block body when its expression body overflows |
+| `in-house/call-arguments-newline-over-max-len` | Call arguments on their own lines once the call line is too long |
+| `in-house/function-params-newline-multiline` | One parameter per line as soon as any parameter spans lines |
+| `in-house/if-comment-above` | A comment trailing an if block moves above the `if` instead of sitting next to the brace |
+| `in-house/no-extra-parens-skip-multiline-init` | `@stylistic/no-extra-parens`, but `const x = (\n … \n);` stays legal |
+| `in-house/no-padded-delimiters` | No blank line just inside `(`, `[`, `{` or a JSX tag |
+| `in-house/object-property-newline-skip-shorthand` | `@stylistic/object-property-newline`, but `{ foo, bar }` stays on one line |
+| `in-house/ternary-newline` | A split or over-long ternary puts `?` and `:` on their own lines |
+| `in-house/jsx-one-expression-per-line-inline-space` **react** | One JSX child per line, with `{" "}` inline spacing where needed |
+| `in-house/jsx-props-newline-over-max-len` **react** | Break JSX props onto their own lines when the tag overflows |
+| `in-house/jsx-wrap-ternary-branches` **react** | Wrap a JSX ternary branch in parentheses when the other branch is wrapped |
+| `in-house/prefer-explicit-fragment` **react** | `<>…</>` only as the root of a `return`; `<Fragment>` everywhere else |
+| `in-house/prefer-named-jsx-list` **react** | Render a list from a named const, not an inline `[…].map()` in JSX |
 
 The length-driven rules take `{ "maxLength": 120 }`; `array-newline` also takes `multiline`.
 
