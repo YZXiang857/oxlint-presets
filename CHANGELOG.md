@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `core` now lets `jest/valid-title` accept non-string `describe` and `test` titles by enabling
+  `ignoreTypeOfDescribeName` and `ignoreTypeOfTestName`. The rest of the rule's title checks
+  remain errors.
+
 ## 0.3.1
 
 - Commit the compiled JavaScript and type declarations from `dist/` so installs straight from

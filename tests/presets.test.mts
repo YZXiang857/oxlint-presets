@@ -32,6 +32,8 @@ const rawPreset = (name: PresetName): OxlintConfig => {
   return parseJsonc(readFileSync(new URL(`${name}.json`, root), "utf8")) as OxlintConfig;
 };
 
+const severityOf = (rule: unknown): unknown => (Array.isArray(rule) ? rule[0] : rule);
+
 /** Lints the given fixture paths with one preset and returns the reported rule codes. */
 const lint = (preset: PresetName, targets: readonly string[]): string[] => {
   const config = fileURLToPath(new URL(`tests/configs/${preset}.json`, root));
@@ -95,9 +97,18 @@ await test("core configures 49 Jest rules on test files", () => {
   assert.deepEqual(override.files, ["**/*.test.*", "**/*.spec.*", "**/__tests__/**"]);
   assert.equal(override.env.jest, true);
   assert.equal(Object.keys(override.rules).length, 49);
-  assert.equal(Object.values(override.rules).filter((rule) => rule === "error").length, 17);
+  assert.equal(Object.values(override.rules).filter((rule) => severityOf(rule) === "error").length, 17);
   assert.equal(override.rules["jest/expect-expect"], "error");
   assert.equal(override.rules["jest/prefer-to-be"], "warn");
+
+  assert.deepEqual(override.rules["jest/valid-title"], [
+    "error",
+    {
+      ignoreTypeOfDescribeName: true,
+      ignoreTypeOfTestName: true,
+    },
+  ]);
+
   assert.equal(core.rules?.["jest/expect-expect"], undefined, "Jest rules should only live in the override");
 });
 
@@ -111,7 +122,11 @@ await test("the README matches configured Jest severities and marks the oxlint d
     .map((rule) => `jest/${rule.value}`);
 
   const readme = readFileSync(fileURLToPath(new URL("../README.md", import.meta.url)), "utf8");
-  const listed = [...readme.matchAll(/^\| `(jest\/[a-z0-9-]+)`(?: \*\*default\*\*)? \| (warn|error) \|$/gm)];
+
+  const listed = [
+    ...readme.matchAll(/^\| `(jest\/[a-z0-9-]+)`(?: \*\*default\*\*)? \| (warn|error)(?: \([^|]+\))? \|$/gm),
+  ];
+
   const marked = [...readme.matchAll(/^\| `(jest\/[a-z0-9-]+)` \*\*default\*\* \|/gm)].map((match) => match[1]);
   const override = rawPreset("core").overrides?.find((entry) => entry.plugins?.includes("jest"));
 

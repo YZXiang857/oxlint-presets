@@ -166,7 +166,7 @@ plugin is on. The override sets 17 rules to `error` and the other 32 to `warn`, 
 | `jest/valid-describe-callback` **default** | error |
 | `jest/valid-expect` **default** | error |
 | `jest/valid-expect-in-promise` **default** | error |
-| `jest/valid-title` **default** | error |
+| `jest/valid-title` **default** | error (non-string `describe` / `test` names allowed) |
 
 ## The `in-house/*` rules
 
