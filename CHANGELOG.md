@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `core` now enables oxlint's built-in `jest` plugin and 49 `jest/*` rules (inherited by
+  `react` and `backend`). The plugin and rules live in a test-file override covering
+  `**/*.test.*`, `**/*.spec.*` and `**/__tests__/**`, so they never run on application code.
+  The override sets 17 rules to `error` and 32 to `warn`.
+
 ## 0.2.0
 
 - Renamed the custom rule prefix from `presets/` to `in-house/`, so rule IDs are now

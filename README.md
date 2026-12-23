@@ -83,9 +83,9 @@ the config as ESM.
 ## What the presets configure
 
 `core` is the base: ESLint, TypeScript, import, promise, unicorn and oxc rules, `@stylistic`
-formatting (2 spaces, double quotes, 120 columns, trailing commas), `correctness` as an error, and
-the non-JSX `in-house/*` rules. It ignores `**/*.d.ts` and `**/dist/**`, and turns `no-undef` off
-for TypeScript files, which the compiler already covers.
+formatting (2 spaces, double quotes, 120 columns, trailing commas), `correctness` as an error, the
+Jest rules below on test files, and the non-JSX `in-house/*` rules. It ignores `**/*.d.ts` and
+`**/dist/**`, and turns `no-undef` off for TypeScript files, which the compiler already covers.
 
 `react` extends `core` with the `react` and `jsx-a11y` plugins, `eslint-plugin-perfectionist` for
 JSX prop order, the `@stylistic` JSX rules, and the JSX `in-house/*` rules. It sets the browser
@@ -103,6 +103,70 @@ which only applies in object mode.
 needs a stylesheet, so a Tailwind project sets `settings.tailwindcss.cssConfigPath` or the
 `better-tailwindcss.cwd` + `entryPoint` pair — without one the plugin fails with
 `ENOENT … /src/style.css`.
+
+## Jest rules
+
+`core` enables oxlint's built-in `jest` plugin for test files (`react` and `backend` inherit it)
+and sets 49 of oxlint 1.96.0's 66 Jest rules. The override matches `**/*.test.*`,
+`**/*.spec.*` and `**/__tests__/**`; keeping it there rather than in top-level `rules` means
+the plugin and its rules stay off non-test files. That matters because several of the rules
+(including `jest/require-hook` and `jest/prefer-each`) have no test-file guard in oxlint 1.96.0
+and otherwise fire on application code.
+
+Rules marked **default** are the 12 oxlint enables through its `correctness` category once the
+plugin is on. The override sets 17 rules to `error` and the other 32 to `warn`, as listed below.
+
+| Rule | Severity |
+|---|---|
+| `jest/consistent-test-it` | warn |
+| `jest/expect-expect` **default** | error |
+| `jest/no-alias-methods` | error |
+| `jest/no-commented-out-tests` | warn |
+| `jest/no-conditional-expect` **default** | error |
+| `jest/no-conditional-in-test` | warn |
+| `jest/no-confusing-set-timeout` | error |
+| `jest/no-deprecated-functions` | error |
+| `jest/no-disabled-tests` **default** | warn |
+| `jest/no-done-callback` | error |
+| `jest/no-duplicate-hooks` | error |
+| `jest/no-export` **default** | error |
+| `jest/no-focused-tests` **default** | warn |
+| `jest/no-identical-title` | error |
+| `jest/no-interpolation-in-snapshots` | error |
+| `jest/no-jasmine-globals` | error |
+| `jest/no-large-snapshots` | warn |
+| `jest/no-mocks-import` | warn |
+| `jest/no-standalone-expect` **default** | error |
+| `jest/no-test-prefixes` | warn |
+| `jest/no-test-return-statement` | warn |
+| `jest/no-unneeded-async-expect-function` | warn |
+| `jest/no-untyped-mock-factory` | warn |
+| `jest/padding-around-all` | warn |
+| `jest/prefer-comparison-matcher` | warn |
+| `jest/prefer-each` | warn |
+| `jest/prefer-equality-matcher` | warn |
+| `jest/prefer-expect-resolves` | warn |
+| `jest/prefer-hooks-in-order` | warn |
+| `jest/prefer-importing-jest-globals` | warn |
+| `jest/prefer-jest-mocked` | warn |
+| `jest/prefer-mock-promise-shorthand` | warn |
+| `jest/prefer-mock-return-shorthand` | warn |
+| `jest/prefer-snapshot-hint` **default** | error |
+| `jest/prefer-spy-on` | warn |
+| `jest/prefer-strict-equal` | warn |
+| `jest/prefer-to-be` | warn |
+| `jest/prefer-to-contain` | warn |
+| `jest/prefer-to-have-been-called` | warn |
+| `jest/prefer-to-have-been-called-times` | warn |
+| `jest/prefer-to-have-length` | warn |
+| `jest/prefer-todo` | warn |
+| `jest/require-hook` | warn |
+| `jest/require-to-throw-message` **default** | warn |
+| `jest/require-top-level-describe` | warn |
+| `jest/valid-describe-callback` **default** | error |
+| `jest/valid-expect` **default** | error |
+| `jest/valid-expect-in-promise` **default** | error |
+| `jest/valid-title` **default** | error |
 
 ## The `in-house/*` rules
 

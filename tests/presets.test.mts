@@ -22,6 +22,12 @@ interface OxlintDiagnostic {
   code: string;
 }
 
+interface OxlintRuleMetadata {
+  scope: string;
+  category: string;
+  value: string;
+}
+
 const rawPreset = (name: PresetName): OxlintConfig => {
   return parseJsonc(readFileSync(new URL(`${name}.json`, root), "utf8")) as OxlintConfig;
 };
@@ -78,6 +84,74 @@ for (const preset of lintedPresets) {
     assert.deepEqual(lint(preset, [clean[preset]]), [], `${preset} should not report anything on ${clean[preset]}`);
   });
 }
+
+await test("core configures 49 Jest rules on test files", () => {
+  const core = rawPreset("core");
+  const override = core.overrides?.find((entry) => entry.plugins?.includes("jest"));
+
+  assert.ok(override, "core should enable the jest plugin in a test-file override");
+  assert.ok(override.env);
+  assert.ok(override.rules);
+  assert.deepEqual(override.files, ["**/*.test.*", "**/*.spec.*", "**/__tests__/**"]);
+  assert.equal(override.env.jest, true);
+  assert.equal(Object.keys(override.rules).length, 49);
+  assert.equal(Object.values(override.rules).filter((rule) => rule === "error").length, 17);
+  assert.equal(override.rules["jest/expect-expect"], "error");
+  assert.equal(override.rules["jest/prefer-to-be"], "warn");
+  assert.equal(core.rules?.["jest/expect-expect"], undefined, "Jest rules should only live in the override");
+});
+
+await test("the README matches configured Jest severities and marks the oxlint defaults", () => {
+  const result = spawnSync(oxlint, ["--jest-plugin", "--rules", "-f", "json"], { encoding: "utf8" });
+
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const defaults = (JSON.parse(result.stdout) as readonly OxlintRuleMetadata[])
+    .filter((rule) => rule.scope === "jest" && rule.category === "correctness")
+    .map((rule) => `jest/${rule.value}`);
+
+  const readme = readFileSync(fileURLToPath(new URL("../README.md", import.meta.url)), "utf8");
+  const listed = [...readme.matchAll(/^\| `(jest\/[a-z0-9-]+)`(?: \*\*default\*\*)? \| (warn|error) \|$/gm)];
+  const marked = [...readme.matchAll(/^\| `(jest\/[a-z0-9-]+)` \*\*default\*\* \|/gm)].map((match) => match[1]);
+  const override = rawPreset("core").overrides?.find((entry) => entry.plugins?.includes("jest"));
+
+  assert.equal(listed.length, 49);
+  assert.deepEqual(marked.toSorted(), defaults.toSorted());
+  assert.ok(override?.rules);
+
+  for (const [rule, config] of Object.entries(override.rules)) {
+    const row = listed.find((match) => match[1] === rule);
+
+    assert.equal(row?.[2], Array.isArray(config) ? config[0] : config, rule);
+  }
+});
+
+await test("react and backend inherit the core Jest override", () => {
+  for (const preset of [react, backend]) {
+    const override = preset.overrides?.find((entry) => entry.plugins?.includes("jest"));
+
+    assert.ok(override?.rules, "the inherited override should still enable jest");
+    assert.equal(override.rules["jest/valid-expect"], "error");
+    assert.equal(override.rules["jest/prefer-to-be"], "warn");
+  }
+});
+
+await test("core reports Jest rules in test files only", () => {
+  const reported = lint("core", ["jest.spec.ts"]);
+
+  for (const code of [
+    "jest(prefer-to-be)",
+    "jest(prefer-strict-equal)",
+    "jest(consistent-test-it)",
+  ]) {
+    assert.ok(reported.includes(code), `expected ${code}, got [${reported.join(", ")}]`);
+  }
+
+  assert.deepEqual(
+    lint("core", ["not-a-jest.ts"]).filter((code) => code.startsWith("jest(")),
+    [],
+  );
+});
 
 await test("react and backend inherit the core rules", () => {
   for (const preset of [react, backend]) {
