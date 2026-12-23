@@ -211,8 +211,10 @@ path.
 The rule implementations live in `src/plugin` and are exercised by the fixtures rather than by the
 preset they implement.
 
-The package ships compiled `.mjs` and `.d.mts` files from `dist/`. Local installation, tests,
-linting and packaging rebuild them automatically. The test runner executes `.mts` tests directly.
+The package ships compiled `.mjs` and `.d.mts` files from `dist/`, which are committed so Git-based
+installs work without a build step. Tests, linting, typechecking and packaging rebuild them
+automatically; run `npm run build` and commit the result when changing `src/`. The test runner
+executes `.mts` tests directly.
 
 Consumers on `main` pick up changes on the next install; cut a `vX.Y.Z` tag for anything you want
 pinned.

@@ -49,7 +49,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepare": "npm run build",
+    "prepack": "npm run build",
     "prelint": "npm run build",
     "prelint:fix": "npm run build",
     "lint": "oxlint --report-unused-disable-directives .",
