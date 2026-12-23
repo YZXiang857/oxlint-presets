@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Commit the compiled JavaScript and type declarations from `dist/` so installs straight from
+  Git include the package entry points. CI rebuilds `dist/` on `main` and commits it back when
+  it changes; packaging rebuilds it through `prepack` instead of `prepare`.
+
 ## 0.3.0
 
 - `core` now enables oxlint's built-in `jest` plugin and 49 `jest/*` rules (inherited by
