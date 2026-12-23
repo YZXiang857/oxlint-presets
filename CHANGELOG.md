@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - `core` now lets `jest/valid-title` accept non-string `describe` and `test` titles by enabling
   `ignoreTypeOfDescribeName` and `ignoreTypeOfTestName`. The rest of the rule's title checks
