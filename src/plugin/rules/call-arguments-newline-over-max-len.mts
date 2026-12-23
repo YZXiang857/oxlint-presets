@@ -1,5 +1,10 @@
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
 import { createLineBreaks } from "../lib/line-breaks.mjs";
 import { createMaxLen } from "../lib/max-len.mjs";
+
+type MessageIds = "tooLong";
+type Options = [{ maxLength?: number }];
 
 /**
  * A single-line call (or `new`) with two or more arguments that runs past `maxLength` gets one argument per line;
@@ -12,7 +17,7 @@ import { createMaxLen } from "../lib/max-len.mjs";
  * The fix only inserts line breaks: @stylistic's indent and comma-dangle then indent the arguments and add the
  * trailing comma.
  */
-export default {
+const rule: TSESLint.RuleModule<MessageIds, Options> = {
   meta: {
     type: "layout",
     docs: { description: "Put the arguments of a call on their own lines when its line is too long" },
@@ -24,12 +29,12 @@ export default {
     const sourceCode = context.sourceCode;
     const { maxLength, visitors, findOpenParen, isCallSplitFirst, waitsForEnclosing } = createMaxLen(context);
     const { findListGaps, buildFix } = createLineBreaks(sourceCode);
-    const calls = [];
+    const calls: Array<TSESTree.CallExpression | TSESTree.NewExpression> = [];
 
-    const check = (node) => {
+    const check = (node: TSESTree.CallExpression | TSESTree.NewExpression) => {
       if (!isCallSplitFirst(node) || waitsForEnclosing(node)) return;
 
-      const gaps = findListGaps(findOpenParen(node), node.arguments, sourceCode.getLastToken(node));
+      const gaps = findListGaps(findOpenParen(node), node.arguments, sourceCode.getLastToken(node)!);
       context.report({ node, messageId: "tooLong", data: { maxLength }, ...buildFix(gaps) });
     };
 
@@ -47,3 +52,5 @@ export default {
     };
   },
 };
+
+export default rule;

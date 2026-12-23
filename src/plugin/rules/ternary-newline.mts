@@ -1,12 +1,17 @@
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
 import { createLineBreaks } from "../lib/line-breaks.mjs";
 import { createMaxLen } from "../lib/max-len.mjs";
 import { createTernary } from "../lib/ternary.mjs";
+
+type MessageIds = "split" | "tooLong" | "braces";
+type Options = [{ maxLength?: number }];
 
 /**
  * A ternary counts as split once a `?` or `:` in its chain of branches starts a line.
  * The fix only inserts line breaks; @stylistic's indent then indents them.
  */
-export default {
+const rule: TSESLint.RuleModule<MessageIds, Options> = {
   meta: {
     type: "layout",
     docs: { description: "Put a split or too long ternary's ? and : on their own lines, and its braces in a prop" },
@@ -23,16 +28,18 @@ export default {
     const { maxLength, visitors, isTernarySplitFirst, waitsForEnclosing } = createMaxLen(context);
     const { findOperators, startsLine, isSplit } = createTernary(sourceCode);
     const { buildFix } = createLineBreaks(sourceCode);
-    const ternaries = [];
+    const ternaries: TSESTree.ConditionalExpression[] = [];
 
-    const check = (node) => {
+    const check = (node: TSESTree.ConditionalExpression) => {
       const split = isSplit(node);
       if (!split && (!isTernarySplitFirst(node) || waitsForEnclosing(node))) return;
 
       const missing = findOperators(node).filter((operator) => !startsLine(operator));
       if (!missing.length) return;
 
-      const gaps = missing.map((operator) => [sourceCode.getTokenBefore(operator).range[1], operator.range[0]]);
+      const gaps: TSESTree.Range[] = missing.map(
+        (operator) => [sourceCode.getTokenBefore(operator)!.range[1], operator.range[0]],
+      );
 
       context.report({
         node,
@@ -42,18 +49,17 @@ export default {
       });
     };
 
-    const checkBraces = (node) => {
+    const checkBraces = (node: TSESTree.JSXExpressionContainer) => {
       if (node.parent.type !== "JSXAttribute" || !isSplit(node.expression)) return;
 
-      const open = sourceCode.getFirstToken(node);
-      const close = sourceCode.getLastToken(node);
-      const first = sourceCode.getTokenAfter(open, { includeComments: true });
-      const last = sourceCode.getTokenBefore(close, { includeComments: true });
+      const open = sourceCode.getFirstToken(node)!;
+      const close = sourceCode.getLastToken(node)!;
+      const first = sourceCode.getTokenAfter(open, { includeComments: true })!;
+      const last = sourceCode.getTokenBefore(close, { includeComments: true })!;
 
-      const gaps = [
-        ...(first.loc.start.line === open.loc.end.line ? [[open.range[1], first.range[0]]] : []),
-        ...(last.loc.end.line === close.loc.start.line ? [[last.range[1], close.range[0]]] : []),
-      ];
+      const gaps: TSESTree.Range[] = [];
+      if (first.loc.start.line === open.loc.end.line) gaps.push([open.range[1], first.range[0]]);
+      if (last.loc.end.line === close.loc.start.line) gaps.push([last.range[1], close.range[0]]);
       if (!gaps.length) return;
 
       context.report({ node, messageId: "braces", ...buildFix(gaps) });
@@ -71,3 +77,5 @@ export default {
     };
   },
 };
+
+export default rule;

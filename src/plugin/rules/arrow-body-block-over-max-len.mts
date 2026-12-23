@@ -1,4 +1,9 @@
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
 import { createMaxLen } from "../lib/max-len.mjs";
+
+type MessageIds = "tooLong";
+type Options = [{ maxLength?: number }];
 
 /**
  * An arrow function whose expression body pushes the `=>` line past `maxLength` gets a block body:
@@ -6,7 +11,7 @@ import { createMaxLen } from "../lib/max-len.mjs";
  * puts them back around multiline JSX). Lines are measured as in lib/max-len.mjs, and only the outermost over-long
  * construct on a line is split. The fix leaves the indentation to @stylistic's indent.
  */
-export default {
+const rule: TSESLint.RuleModule<MessageIds, Options> = {
   meta: {
     type: "layout",
     docs: { description: "Give an arrow function a block body when its expression body makes the line too long" },
@@ -19,17 +24,17 @@ export default {
     const text = sourceCode.getText();
     const { maxLength, visitors, countWrappingParens, findArrowToken, isArrowSplitFirst, waitsForEnclosing } =
       createMaxLen(context);
-    const arrows = [];
+    const arrows: TSESTree.ArrowFunctionExpression[] = [];
 
-    const check = (node) => {
+    const check = (node: TSESTree.ArrowFunctionExpression) => {
       if (!isArrowSplitFirst(node) || waitsForEnclosing(node)) return;
 
       const parens = countWrappingParens(node);
-      const head = [findArrowToken(node).range[1], node.body.range[0]];
-      const tail = [node.body.range[1], node.range[1]];
+      const head: TSESTree.Range = [findArrowToken(node).range[1], node.body.range[0]];
+      const tail: TSESTree.Range = [node.body.range[1], node.range[1]];
 
       // a comment beside the dropped parentheses would be overwritten, so that arrow is reported without a fix
-      const squeeze = ([start, end]) => text.slice(start, end).replace(/\s/g, "");
+      const squeeze = (range: TSESTree.Range) => text.slice(range[0], range[1]).replace(/\s/g, "");
       const fixable = squeeze(head) === "(".repeat(parens) && squeeze(tail) === ")".repeat(parens);
 
       context.report({
@@ -53,3 +58,5 @@ export default {
     };
   },
 };
+
+export default rule;

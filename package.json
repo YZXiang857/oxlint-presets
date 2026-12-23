@@ -31,35 +31,47 @@
     "react.json",
     "backend.json",
     "tailwind.json",
-    "src/"
+    "dist/"
   ],
   "exports": {
     ".": {
-      "types": "./src/index.d.mts",
-      "import": "./src/index.mjs"
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
     },
-    "./plugin": "./src/plugin/index.mjs",
+    "./plugin": {
+      "types": "./dist/plugin/index.d.mts",
+      "default": "./dist/plugin/index.mjs"
+    },
     "./core.json": "./core.json",
     "./react.json": "./react.json",
     "./backend.json": "./backend.json",
     "./tailwind.json": "./tailwind.json"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "prelint": "npm run build",
+    "prelint:fix": "npm run build",
     "lint": "oxlint --report-unused-disable-directives .",
     "lint:fix": "oxlint --report-unused-disable-directives . --fix",
-    "test": "node --test",
+    "pretest": "npm run build",
+    "test": "node --test tests/*.test.mts",
+    "typecheck": "npm run build && tsc --noEmit",
     "check:pack": "npm pack --dry-run"
   },
   "dependencies": {
     "@stylistic/eslint-plugin": "^5.10.0",
+    "@typescript-eslint/utils": "^8.77.0",
+    "eslint-plugin-better-tailwindcss": "^4.7.0",
     "eslint-plugin-import-newlines": "^2.0.0",
     "eslint-plugin-newline-destructuring": "^1.2.2",
     "eslint-plugin-perfectionist": "^5.12.1",
     "eslint-plugin-tailwindcss": "^4.4.0",
-    "eslint-plugin-better-tailwindcss": "^4.7.0",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2003",
     "typescript": "^6.0.3"

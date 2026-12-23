@@ -1,4 +1,9 @@
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
 import { createMaxLen } from "../lib/max-len.mjs";
+
+type MessageIds = "tooLong";
+type Options = [{ maxLength?: number }];
 
 /**
  * A single-line JSX opening tag that runs past `maxLength` gets its props moved off the tag-name line. The fix only
@@ -9,7 +14,7 @@ import { createMaxLen } from "../lib/max-len.mjs";
  * closing punctuation follows it. Lines are measured as in lib/max-len.mjs, and only the outermost over-long
  * construct on a line is split.
  */
-export default {
+const rule: TSESLint.RuleModule<MessageIds, Options> = {
   meta: {
     type: "layout",
     docs: { description: "Break the props of a JSX tag onto their own lines when the tag is too long" },
@@ -21,13 +26,13 @@ export default {
     const sourceCode = context.sourceCode;
     const text = sourceCode.getText();
     const { maxLength, visitors, isTagSplitFirst, waitsForEnclosing } = createMaxLen(context);
-    const tags = [];
+    const tags: TSESTree.JSXOpeningElement[] = [];
 
-    const check = (node) => {
+    const check = (node: TSESTree.JSXOpeningElement) => {
       if (!isTagSplitFirst(node) || waitsForEnclosing(node)) return;
 
       const first = node.attributes[0];
-      const before = sourceCode.getTokenBefore(first);
+      const before = sourceCode.getTokenBefore(first)!;
 
       // Only plain text is moved off the `>` line: jsx-one-expression-per-line already moves elements and
       // expressions, and a second break at the same spot leaves a blank line. Text with a leading space stays put.
@@ -61,3 +66,5 @@ export default {
     };
   },
 };
+
+export default rule;

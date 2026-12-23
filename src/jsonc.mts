@@ -2,10 +2,10 @@
  * Reads JSON with comments and trailing commas. The shipped presets are strict JSON, but the loader
  * stays tolerant so a local edit that adds a comment does not break the import path.
  */
-const stripComments = (source) => {
+const stripComments = (source: string): string => {
   let out = "";
   let index = 0;
-  let quote = null;
+  let quote: string | null = null;
 
   while (index < source.length) {
     const char = source[index];
@@ -60,10 +60,10 @@ const stripComments = (source) => {
   return out;
 };
 
-const stripTrailingCommas = (source) => {
+const stripTrailingCommas = (source: string): string => {
   let out = "";
   let index = 0;
-  let quote = null;
+  let quote: string | null = null;
 
   while (index < source.length) {
     const char = source[index];
@@ -113,4 +113,4 @@ const stripTrailingCommas = (source) => {
 };
 
 /** Parses JSON with comments and trailing commas, the format oxlint itself accepts. */
-export const parseJsonc = (source) => JSON.parse(stripTrailingCommas(stripComments(source)));
+export const parseJsonc = (source: string): unknown => JSON.parse(stripTrailingCommas(stripComments(source)));

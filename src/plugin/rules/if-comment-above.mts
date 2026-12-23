@@ -1,8 +1,13 @@
+import type { TSESLint } from "@typescript-eslint/utils";
+
+type MessageIds = "above";
+type Options = [];
+
 /**
  * A comment trailing the closing `}` of an if / else chain goes on its own line above the `if`. curly's fix
  * leaves `if (x) return; // why` as `if (x) {\n return;\n} // why`, which reads as a note on the brace.
  */
-export default {
+const rule: TSESLint.RuleModule<MessageIds, Options> = {
   meta: {
     type: "layout",
     docs: { description: "Put a comment trailing an if block above the if statement" },
@@ -19,7 +24,9 @@ export default {
         if (node.parent.type === "IfStatement" && node.parent.alternate === node) return;
 
         const end = node.loc.end;
-        const comment = sourceCode.getAllComments().find((candidate) => candidate.range[0] >= node.range[1] && candidate.loc.start.line === end.line);
+        const comment = sourceCode
+          .getAllComments()
+          .find((candidate) => candidate.range[0] >= node.range[1] && candidate.loc.start.line === end.line);
         if (!comment) return;
         if (sourceCode.getText().slice(node.range[1], comment.range[0]).trim() !== "") return;
 
@@ -32,12 +39,14 @@ export default {
           messageId: "above",
           fix: leadsLine
             ? (fixer) => [
-              fixer.insertTextBefore(node, `${sourceCode.getText(comment)}\n${indent}`),
-              fixer.removeRange([node.range[1], comment.range[1]]),
-            ]
+                fixer.insertTextBefore(node, `${sourceCode.getText(comment)}\n${indent}`),
+                fixer.removeRange([node.range[1], comment.range[1]]),
+              ]
             : null,
         });
       },
     };
   },
 };
+
+export default rule;

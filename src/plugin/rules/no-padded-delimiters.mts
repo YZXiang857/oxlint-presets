@@ -1,3 +1,8 @@
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+
+type MessageIds = "padded";
+type Options = [];
+
 const OPENING = new Set(["(", "[", "{"]);
 const CLOSING = new Set([")", "]", "}"]);
 
@@ -8,7 +13,7 @@ const CLOSING = new Set([")", "]", "}"]);
  * included, which is why that rule is not enabled next to it.
  * A comment sharing the delimiter's line counts as part of it: the blank line is looked for past the comment.
  */
-export default {
+const rule: TSESLint.RuleModule<MessageIds, Options> = {
   meta: {
     type: "layout",
     docs: { description: "Disallow blank lines at the start and end of brackets and JSX tags" },
@@ -20,12 +25,12 @@ export default {
     const sourceCode = context.sourceCode;
     const text = sourceCode.getText();
     const tokens = sourceCode.tokensAndComments;
-    const reported = new Set();
+    const reported = new Set<number>();
 
-    const isComment = (token) => token.type === "Line" || token.type === "Block";
+    const isComment = (token: TSESTree.Token) => token.type === "Line" || token.type === "Block";
 
     // `start` to `end` is whitespace only. The fix drops the blank lines and keeps the first break and the indent.
-    const check = (start, end) => {
+    const check = (start: number, end: number) => {
       const gap = text.slice(start, end);
       const firstBreak = gap.indexOf("\n");
       const lastBreak = gap.lastIndexOf("\n");
@@ -41,8 +46,8 @@ export default {
       });
     };
 
-    const checkBeside = (index, step) => {
-      const pair = (i) => (step > 0 ? [tokens[i], tokens[i + 1]] : [tokens[i - 1], tokens[i]]);
+    const checkBeside = (index: number, step: number) => {
+      const pair = (i: number) => (step > 0 ? [tokens[i], tokens[i + 1]] : [tokens[i - 1], tokens[i]]);
       let [before, after] = pair(index);
 
       while (before && after && isComment(step > 0 ? after : before) && before.loc.end.line === after.loc.start.line) {
@@ -53,17 +58,17 @@ export default {
       if (before && after) check(before.range[1], after.range[0]);
     };
 
-    const checkChildren = (node) => {
+    const checkChildren = (node: TSESTree.JSXElement | TSESTree.JSXFragment) => {
       const first = node.children[0];
       const last = node.children.at(-1);
 
       if (first?.type === "JSXText") {
-        const leading = text.slice(first.range[0], first.range[1]).match(/^[ \t\r\n]*/)[0];
+        const leading = text.slice(first.range[0], first.range[1]).match(/^[ \t\r\n]*/)![0];
         check(first.range[0], first.range[0] + leading.length);
       }
 
       if (last?.type === "JSXText") {
-        const trailing = text.slice(last.range[0], last.range[1]).match(/[ \t\r\n]*$/)[0];
+        const trailing = text.slice(last.range[0], last.range[1]).match(/[ \t\r\n]*$/)![0];
         check(last.range[1] - trailing.length, last.range[1]);
       }
     };
@@ -82,11 +87,13 @@ export default {
         const first = node.attributes[0];
         if (!first) return;
 
-        const close = sourceCode.getLastToken(node, { skip: node.selfClosing ? 1 : 0 });
+        const close = sourceCode.getLastToken(node, { skip: node.selfClosing ? 1 : 0 })!;
 
-        check(sourceCode.getTokenBefore(first, { includeComments: true }).range[1], first.range[0]);
-        check(sourceCode.getTokenBefore(close, { includeComments: true }).range[1], close.range[0]);
+        check(sourceCode.getTokenBefore(first, { includeComments: true })!.range[1], first.range[0]);
+        check(sourceCode.getTokenBefore(close, { includeComments: true })!.range[1], close.range[0]);
       },
     };
   },
 };
+
+export default rule;

@@ -1,3 +1,5 @@
+import type { TSESLint } from "@typescript-eslint/utils";
+
 import arrayNewline from "./rules/array-newline.mjs";
 import arrowBodyBlockOverMaxLen from "./rules/arrow-body-block-over-max-len.mjs";
 import callArgumentsNewlineOverMaxLen from "./rules/call-arguments-newline-over-max-len.mjs";
@@ -13,8 +15,14 @@ import preferExplicitFragment from "./rules/prefer-explicit-fragment.mjs";
 import preferNamedJsxList from "./rules/prefer-named-jsx-list.mjs";
 import ternaryNewline from "./rules/ternary-newline.mjs";
 
+/** The shape oxlint loads as a JS plugin under the `in-house/` prefix. */
+export type Plugin = {
+  meta: { name: string };
+  rules: Record<string, TSESLint.AnyRuleModule>;
+};
+
 /** Shared layout rules, loaded by oxlint as a JS plugin under the `in-house/` prefix. */
-export default {
+const plugin: Plugin = {
   meta: { name: "in-house" },
   rules: {
     "array-newline": arrayNewline,
@@ -33,3 +41,5 @@ export default {
     "ternary-newline": ternaryNewline,
   },
 };
+
+export default plugin;

@@ -1,10 +1,28 @@
 import stylistic from "@stylistic/eslint-plugin";
+import type { JSONSchema, TSESLint, TSESTree } from "@typescript-eslint/utils";
 
 import { createLineBreaks } from "../lib/line-breaks.mjs";
 import { createMaxLen } from "../lib/max-len.mjs";
 
-const arrayBracketNewline = stylistic.rules["array-bracket-newline"];
-const [, bracketOptions] = arrayBracketNewline.meta.schema[0].oneOf;
+type MessageIds = "tooLong";
+type Options = [{ maxLength?: number }];
+
+type BorrowedListeners = Record<string, ((node: TSESTree.Node) => void) | undefined>;
+type ArrayElement = TSESTree.Expression | TSESTree.SpreadElement | TSESTree.DestructuringPattern;
+
+const arrayBracketNewline = stylistic.rules["array-bracket-newline"] as unknown as {
+  meta?: {
+    schema?: readonly JSONSchema.JSONSchema4[];
+    messages?: Record<string, string>;
+  };
+  create: (context: unknown) => BorrowedListeners;
+};
+
+const schema = arrayBracketNewline.meta?.schema;
+if (!Array.isArray(schema) || !schema[0]?.oneOf?.[1]) throw new Error("Missing array-bracket-newline options");
+const bracketOptions = schema[0].oneOf![1] as JSONSchema.JSONSchema4ObjectSchema;
+
+const isElement = (element: ArrayElement | null): element is ArrayElement => element != null;
 
 /**
  * An array (literal or destructuring pattern) too long for one line gets one element per line: a single-line one that
@@ -15,7 +33,7 @@ const [, bracketOptions] = arrayBracketNewline.meta.schema[0].oneOf;
  * The fix only inserts the missing line breaks: @stylistic's indent and comma-dangle then indent the elements and add
  * the trailing comma.
  */
-export default {
+const rule: TSESLint.RuleModule<MessageIds, Options> = {
   meta: {
     type: "layout",
     docs: { description: "Put the elements of an array on their own lines when it is too long for one line" },
@@ -23,11 +41,14 @@ export default {
     schema: [
       {
         ...bracketOptions,
-        properties: { ...bracketOptions.properties, maxLength: { type: "integer", minimum: 1 } },
+        properties: {
+          ...(bracketOptions.properties ?? {}),
+          maxLength: { type: "integer", minimum: 1 } as JSONSchema.JSONSchema4,
+        },
       },
     ],
     messages: {
-      ...arrayBracketNewline.meta.messages,
+      ...(arrayBracketNewline.meta?.messages ?? {}),
       tooLong: "This array runs past {{maxLength}} characters; put each element on its own line.",
     },
   },
@@ -37,10 +58,10 @@ export default {
       createMaxLen(context);
     const { findListGaps, buildFix } = createLineBreaks(sourceCode);
     const listeners = arrayBracketNewline.create(context);
-    const arrays = [];
+    const arrays: Array<TSESTree.ArrayExpression | TSESTree.ArrayPattern> = [];
 
-    const tooLongJoined = (node) => {
-      const elements = node.elements.filter(Boolean);
+    const tooLongJoined = (node: TSESTree.ArrayExpression | TSESTree.ArrayPattern) => {
+      const elements = node.elements.filter(isElement);
       const close = findCloseBracket(node);
       if (node.loc.start.line === close.loc.end.line || elements.length === 0) return false;
       if (sourceCode.getCommentsInside(node).length) return false;
@@ -51,20 +72,21 @@ export default {
       return node.loc.start.column + joined.length + rest.length > maxLength;
     };
 
-    const split = (node) => {
-      const gaps = findListGaps(sourceCode.getFirstToken(node), node.elements.filter(Boolean), findCloseBracket(node));
+    const split = (node: TSESTree.ArrayExpression | TSESTree.ArrayPattern) => {
+      const gaps = findListGaps(sourceCode.getFirstToken(node)!, node.elements.filter(isElement), findCloseBracket(node));
       if (!gaps.length) return;
 
       context.report({ node, messageId: "tooLong", data: { maxLength }, ...buildFix(gaps) });
     };
 
-    const check = (node) => {
+    const check = (node: TSESTree.ArrayExpression | TSESTree.ArrayPattern) => {
       if (tooLongJoined(node)) {
         split(node);
         return;
       }
 
-      listeners[node.type](node);
+      if (node.type === "ArrayPattern") listeners.ArrayPattern?.(node);
+      else listeners.ArrayExpression?.(node);
       if (isArraySplitFirst(node) && !waitsForEnclosing(node)) split(node);
     };
 
@@ -83,3 +105,5 @@ export default {
     };
   },
 };
+
+export default rule;
