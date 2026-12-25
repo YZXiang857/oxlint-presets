@@ -1,7 +1,7 @@
 # oxlint-presets
 
-Opinionated [oxlint](https://oxc.rs) presets for three kinds of project, plus 14 layout rules that
-the built-in and `@stylistic` rule sets do not cover.
+Opinionated [oxlint](https://oxc.rs) presets for libraries, React apps, Node services and
+Playwright tests, plus 14 layout rules that the built-in and `@stylistic` rule sets do not cover.
 
 | Preset | For | Adds on top of `core` |
 |---|---|---|
@@ -84,8 +84,9 @@ the config as ESM.
 
 `core` is the base: ESLint, TypeScript, import, promise, unicorn and oxc rules, `@stylistic`
 formatting (2 spaces, double quotes, 120 columns, trailing commas), `correctness` as an error, the
-Jest rules below on test files, and the non-JSX `in-house/*` rules. It ignores `**/*.d.ts` and
-`**/dist/**`, and turns `no-undef` off for TypeScript files, which the compiler already covers.
+Jest and Playwright rules below on test files, and the non-JSX `in-house/*` rules. It ignores
+`**/*.d.ts` and `**/dist/**`, and turns `no-undef` off for TypeScript files, which the compiler
+already covers.
 
 `react` extends `core` with the `react` and `jsx-a11y` plugins, `eslint-plugin-perfectionist` for
 JSX prop order, the `@stylistic` JSX rules, and the JSX `in-house/*` rules. It sets the browser
@@ -167,6 +168,78 @@ plugin is on. The override sets 17 rules to `error` and the other 32 to `warn`, 
 | `jest/valid-expect` **default** | error |
 | `jest/valid-expect-in-promise` **default** | error |
 | `jest/valid-title` **default** | error (non-string `describe` / `test` names allowed) |
+
+## Playwright rules
+
+`core` loads `eslint-plugin-playwright` 2.12.3 and configures 51 of its 67 rules; `react` and
+`backend` inherit them. In total `core` sets 17 Playwright rules to `error` and 34 to `warn`; none
+are off. A Playwright rule that has the same name as a Jest rule follows Jest's severity, as with
+`expect-expect`, `no-conditional-expect`, `no-duplicate-hooks`, `no-export` and
+`no-identical-title`.
+
+The Playwright rules live in a test-file override matching `**/*.test.*`, `**/*.spec.*` and
+`**/__tests__/**`, the same files as the Jest override. They do not run on application code or
+on Playwright page objects and helpers outside those paths. Projects that keep such files in the
+suite can add their paths to that override.
+
+`core`'s built-in Jest rules use the same file patterns, so both rule sets run on Playwright specs.
+Use narrower file-scoped overrides to keep Jest on unit tests and Playwright rules on its own
+tests when a repository uses both frameworks. The Playwright rules do not disable or replace the
+Jest override.
+
+| Rule | Severity |
+|---|---|
+| `playwright/consistent-spacing-between-blocks` | warn |
+| `playwright/expect-expect` | error |
+| `playwright/missing-playwright-await` | error |
+| `playwright/no-commented-out-tests` | warn |
+| `playwright/no-conditional-expect` | error |
+| `playwright/no-conditional-in-test` | warn |
+| `playwright/no-duplicate-hooks` | error |
+| `playwright/no-duplicate-slow` | error |
+| `playwright/no-element-handle` | warn |
+| `playwright/no-eval` | warn |
+| `playwright/no-export` | error |
+| `playwright/no-focused-test` | error |
+| `playwright/no-force-option` | warn |
+| `playwright/no-get-by-title` | warn |
+| `playwright/no-identical-title` | error |
+| `playwright/no-nested-step` | warn |
+| `playwright/no-networkidle` | error |
+| `playwright/no-page-pause` | warn |
+| `playwright/no-skipped-test` | warn |
+| `playwright/no-slowed-test` | warn |
+| `playwright/no-standalone-expect` | error |
+| `playwright/no-test-return-statement` | warn |
+| `playwright/no-unnecessary-assertions` | error |
+| `playwright/no-unsafe-references` | error |
+| `playwright/no-unused-locators` | warn |
+| `playwright/no-useless-await` | warn |
+| `playwright/no-useless-not` | warn |
+| `playwright/no-wait-for-navigation` | warn |
+| `playwright/no-wait-for-selector` | warn |
+| `playwright/no-wait-for-timeout` | warn |
+| `playwright/prefer-comparison-matcher` | warn |
+| `playwright/prefer-equality-matcher` | warn |
+| `playwright/prefer-hooks-in-order` | warn |
+| `playwright/prefer-locator` | warn |
+| `playwright/prefer-lowercase-title` | warn |
+| `playwright/prefer-native-locators` | warn |
+| `playwright/prefer-strict-equal` | warn |
+| `playwright/prefer-to-be` | warn |
+| `playwright/prefer-to-contain` | warn |
+| `playwright/prefer-to-have-count` | warn |
+| `playwright/prefer-to-have-length` | warn |
+| `playwright/prefer-web-first-assertions` | warn |
+| `playwright/require-hook` | warn |
+| `playwright/require-to-pass-timeout` | warn |
+| `playwright/require-to-throw-message` | warn |
+| `playwright/require-top-level-describe` | warn |
+| `playwright/valid-describe-callback` | error |
+| `playwright/valid-expect` | error |
+| `playwright/valid-expect-in-promise` | error |
+| `playwright/valid-test-tags` | error |
+| `playwright/valid-title` | error |
 
 ## The `in-house/*` rules
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `core` now loads `eslint-plugin-playwright` and configures 51 of its rules in a test-file
+  override, inherited by `react` and `backend`. Rules with the same name as a Jest rule follow the
+  Jest severity. There are 17 errors and 34 warnings.
+
 ## 0.4.0
 
 - `core` now lets `jest/valid-title` accept non-string `describe` and `test` titles by enabling

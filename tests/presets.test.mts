@@ -3,9 +3,17 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import playwrightPlugin from "eslint-plugin-playwright";
 import type { OxlintConfig } from "oxlint";
 
-import { backend, combine, presets, react, tailwind } from "oxlint-presets";
+import {
+  backend,
+  combine,
+  core,
+  presets,
+  react,
+  tailwind,
+} from "oxlint-presets";
 import plugin from "oxlint-presets/plugin";
 
 import { parseJsonc } from "../dist/jsonc.mjs";
@@ -14,6 +22,25 @@ const root = new URL("../", import.meta.url);
 const oxlint = fileURLToPath(new URL("node_modules/.bin/oxlint", root));
 const names = ["core", "react", "backend", "tailwind"] as const;
 const lintedPresets: readonly LintedPreset[] = ["core", "react", "backend"];
+
+const omittedPlaywrightRules = [
+  "max-expects",
+  "max-nested-describe",
+  "no-action-timeout",
+  "no-hooks",
+  "no-magic-timeouts",
+  "no-nth-methods",
+  "no-raw-locators",
+  "no-restricted-locators",
+  "no-restricted-matchers",
+  "no-restricted-roles",
+  "no-template-literal-title",
+  "prefer-ending-with-an-expect",
+  "prefer-hooks-on-top",
+  "require-annotation-reason",
+  "require-soft-assertions",
+  "require-tags",
+] as const;
 
 type PresetName = (typeof names)[number];
 type LintedPreset = Exclude<PresetName, "tailwind">;
@@ -33,6 +60,12 @@ const rawPreset = (name: PresetName): OxlintConfig => {
 };
 
 const severityOf = (rule: unknown): unknown => (Array.isArray(rule) ? rule[0] : rule);
+
+const playwrightOverride = (preset: OxlintConfig) => {
+  return preset.overrides?.find((entry) => {
+    return Object.keys(entry.rules ?? {}).some((rule) => rule.startsWith("playwright/"));
+  });
+};
 
 /** Lints the given fixture paths with one preset and returns the reported rule codes. */
 const lint = (preset: PresetName, targets: readonly string[]): string[] => {
@@ -87,9 +120,105 @@ for (const preset of lintedPresets) {
   });
 }
 
+await test("core configures the selected Playwright rules and follows Jest for shared names", () => {
+  const preset = rawPreset("core");
+  const override = playwrightOverride(preset);
+
+  assert.ok(override, "core should configure Playwright rules in an override");
+  assert.deepEqual(override.files, ["**/*.test.*", "**/*.spec.*", "**/__tests__/**"]);
+
+  const rules = override.rules ?? {};
+
+  const configured = Object.keys(rules)
+    .filter((rule) => rule.startsWith("playwright/"))
+    .toSorted();
+
+  const omitted = new Set(omittedPlaywrightRules);
+
+  const provided = Object.keys(playwrightPlugin.rules)
+    .filter((rule) => !omitted.has(rule as (typeof omittedPlaywrightRules)[number]))
+    .map((rule) => `playwright/${rule}`)
+    .toSorted();
+
+  assert.ok(preset.jsPlugins?.includes("eslint-plugin-playwright"));
+  assert.equal(Object.keys(preset.rules ?? {}).some((rule) => rule.startsWith("playwright/")), false);
+  assert.deepEqual(configured, provided);
+  assert.equal(configured.length, 51);
+  assert.equal(configured.filter((rule) => severityOf(rules[rule]) === "off").length, 0);
+  assert.equal(configured.filter((rule) => severityOf(rules[rule]) === "error").length, 17);
+  assert.equal(configured.filter((rule) => severityOf(rules[rule]) === "warn").length, 34);
+
+  const jestOverride = preset.overrides?.find((entry) => entry.plugins?.includes("jest"));
+  const jestRules = jestOverride?.rules ?? {};
+
+  const jestSeverities = new Map(
+    Object.entries(jestRules).map(([rule, value]) => [
+      rule.slice("jest/".length),
+      severityOf(value),
+    ]),
+  );
+
+  for (const rule of provided) {
+    const jestSeverity = jestSeverities.get(rule.slice("playwright/".length));
+
+    if (jestSeverity !== undefined) {
+      assert.equal(severityOf(rules[rule]), jestSeverity, rule);
+    }
+  }
+
+  assert.equal(jestSeverities.size, 49);
+  assert.equal(provided.filter((rule) => jestSeverities.has(rule.slice("playwright/".length))).length, 23);
+});
+
+await test("react and backend inherit the Playwright rules from core", () => {
+  for (const preset of [react, backend]) {
+    assert.ok(preset.jsPlugins?.includes("eslint-plugin-playwright"));
+    assert.equal(playwrightOverride(preset)?.rules?.["playwright/no-focused-test"], "error");
+  }
+
+  assert.equal(playwrightOverride(core)?.rules?.["playwright/no-focused-test"], "error");
+  assert.equal(playwrightOverride(tailwind), undefined);
+});
+
+await test("core runs Playwright rules only on files matched by the override", () => {
+  const reported = lint("core", ["playwright-violations.spec.ts"]);
+
+  for (const code of [
+    "playwright(no-focused-test)",
+    "playwright(no-networkidle)",
+    "playwright(no-wait-for-selector)",
+    "playwright(no-wait-for-timeout)",
+    "playwright(prefer-to-be)",
+  ]) {
+    assert.ok(reported.includes(code), `core should report ${code}, got [${reported.join(", ")}]`);
+  }
+
+  assert.deepEqual(lint("core", ["playwright-clean.spec.ts"]), []);
+
+  assert.deepEqual(
+    lint("core", ["playwright-outside.ts"]).filter((code) => code.startsWith("playwright(")),
+    [],
+  );
+});
+
+await test("the README lists every Playwright rule with its configured severity", () => {
+  const readme = readFileSync(fileURLToPath(new URL("../README.md", import.meta.url)), "utf8");
+  const rows = /^\| `(playwright\/[a-z0-9-]+)` \| (warn|error) \|$/gm;
+  const listed = [...readme.matchAll(rows)];
+  const rules = playwrightOverride(rawPreset("core"))?.rules ?? {};
+  const configured = Object.keys(rules).filter((rule) => rule.startsWith("playwright/")).toSorted();
+
+  assert.equal(listed.length, 51);
+  assert.deepEqual(listed.map((match) => match[1]).toSorted(), configured);
+
+  for (const [, rule, severity] of listed) {
+    assert.equal(severity, severityOf(rules[rule]), rule);
+  }
+});
+
 await test("core configures 49 Jest rules on test files", () => {
-  const core = rawPreset("core");
-  const override = core.overrides?.find((entry) => entry.plugins?.includes("jest"));
+  const rawCore = rawPreset("core");
+  const override = rawCore.overrides?.find((entry) => entry.plugins?.includes("jest"));
 
   assert.ok(override, "core should enable the jest plugin in a test-file override");
   assert.ok(override.env);
@@ -109,7 +238,7 @@ await test("core configures 49 Jest rules on test files", () => {
     },
   ]);
 
-  assert.equal(core.rules?.["jest/expect-expect"], undefined, "Jest rules should only live in the override");
+  assert.equal(rawCore.rules?.["jest/expect-expect"], undefined, "Jest rules should only live in the override");
 });
 
 await test("the README matches configured Jest severities and marks the oxlint defaults", () => {
