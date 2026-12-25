@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - `core` now loads `eslint-plugin-playwright` and configures 51 of its rules in a test-file
   override, inherited by `react` and `backend`. Rules with the same name as a Jest rule follow the

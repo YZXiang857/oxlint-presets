@@ -13,7 +13,7 @@ Playwright tests, plus 14 layout rules that the built-in and `@stylistic` rule s
 They are installed straight from this repository — there is no registry release.
 
 ```sh
-npm install -D github:YZXiang857/oxlint-presets#v0.4.0 oxlint oxlint-tsgolint typescript
+npm install -D github:YZXiang857/oxlint-presets#v0.5.0 oxlint oxlint-tsgolint typescript
 ```
 
 Pinning a tag keeps installs reproducible; `main` follows the latest changes.
